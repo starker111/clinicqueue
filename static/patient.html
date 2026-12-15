@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunrise Family Clinic · My visits</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-inline">
+        <span class="logo small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <strong>Sunrise Family Clinic</strong>
+      </div>
+      <button type="button" class="link-button" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <p class="message center" id="page-message" role="alert" hidden></p>
+
+  <main class="container" id="content" hidden>
+    <section class="panel" aria-labelledby="book-title">
+      <h2 id="book-title">Book an appointment</h2>
+      <form id="book-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="doctor">Doctor</label>
+            <select id="doctor" required></select>
+          </div>
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" type="date" required>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Available times</legend>
+          <div class="slots" id="slots" aria-live="polite">
+            <p class="muted">Choose a doctor and date.</p>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="patient-name">Patient name</label>
+          <input id="patient-name" type="text" autocomplete="name" required>
+        </div>
+
+        <p class="message" id="book-message" role="status" hidden></p>
+
+        <button type="submit" class="primary" id="book-submit" disabled>Book appointment</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="mine-title">
+      <h2 id="mine-title">My appointments</h2>
+      <p class="message" id="list-message" role="status" hidden></p>
+      <div id="upcoming"></div>
+      <h3 class="subhead" id="past-title" hidden>Past</h3>
+      <div id="past"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="patient.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunrise Family Clinic · My patients</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-inline">
+        <span class="logo small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <strong>Doctor</strong>
+      </div>
+      <button type="button" class="link-button" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <p class="message center" id="page-message" role="alert" hidden></p>
+
+  <main class="container" id="content" hidden>
+    <section class="panel" aria-labelledby="doctor-name">
+      <h2 id="doctor-name"></h2>
+      <p class="muted" id="doctor-specialty"></p>
+      <div class="toolbar">
+        <div class="field">
+          <label for="day">Date</label>
+          <input id="day" type="date" required>
+        </div>
+        <p class="summary" id="summary" aria-live="polite"></p>
+      </div>
+      <p class="message" id="list-message" role="status" hidden></p>
+    </section>
+
+    <section class="panel" aria-labelledby="now-title">
+      <h2 id="now-title">With you now</h2>
+      <div id="now"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="waiting-title">
+      <h2 id="waiting-title">Waiting</h2>
+      <div id="waiting"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="arriving-title">
+      <h2 id="arriving-title">Still to arrive</h2>
+      <div id="arriving"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="finished-title">
+      <h2 id="finished-title">Finished</h2>
+      <div id="finished"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="doctor.js"></script>
+</body>
+</html>

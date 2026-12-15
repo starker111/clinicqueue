@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sunrise Family Clinic · Front desk</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app-page">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-inline">
+        <span class="logo small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <strong>Front desk</strong>
+      </div>
+      <button type="button" class="link-button" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <p class="message center" id="page-message" role="alert" hidden></p>
+
+  <main class="container wide" id="content" hidden>
+    <section class="panel" aria-labelledby="walkin-title">
+      <h2 id="walkin-title">Add a walk-in</h2>
+      <form id="walkin-form">
+        <div class="grid-2">
+          <div class="field">
+            <label for="walkin-doctor">Doctor</label>
+            <select id="walkin-doctor" required></select>
+          </div>
+          <div class="field">
+            <label for="walkin-name">Patient name</label>
+            <input id="walkin-name" type="text" autocomplete="off" required>
+          </div>
+        </div>
+        <p class="message" id="walkin-message" role="status" hidden></p>
+        <button type="submit" class="primary" id="walkin-submit">Add to today's queue</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="day-title">
+      <h2 id="day-title">Schedule</h2>
+      <div class="toolbar">
+        <div class="field">
+          <label for="day">Date</label>
+          <input id="day" type="date" required>
+        </div>
+        <p class="summary" id="summary" aria-live="polite"></p>
+      </div>
+      <p class="message" id="list-message" role="status" hidden></p>
+    </section>
+
+    <div class="doctor-grid" id="doctors"></div>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="reception.js"></script>
+</body>
+</html>
