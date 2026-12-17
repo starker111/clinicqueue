@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sunrise Family Clinic · Front desk</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="reception.css">
 </head>
-<body class="app-page">
+<body class="app-page reception-page">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-inline">
@@ -16,7 +18,7 @@
             <path d="M12 5v14M5 12h14"/>
           </svg>
         </span>
-        <strong>Front desk</strong>
+        <strong>Sunrise Family Clinic</strong>
       </div>
       <button type="button" class="link-button" id="logout">Log out</button>
     </div>
@@ -24,38 +26,40 @@
 
   <p class="message center" id="page-message" role="alert" hidden></p>
 
-  <main class="container wide" id="content" hidden>
-    <section class="panel" aria-labelledby="walkin-title">
-      <h2 id="walkin-title">Add a walk-in</h2>
-      <form id="walkin-form">
-        <div class="grid-2">
-          <div class="field">
-            <label for="walkin-doctor">Doctor</label>
-            <select id="walkin-doctor" required></select>
-          </div>
-          <div class="field">
-            <label for="walkin-name">Patient name</label>
-            <input id="walkin-name" type="text" autocomplete="off" required>
-          </div>
+  <main class="container wide reception-container" id="content" hidden>
+    <section class="reception-toolbar" aria-label="Daily front desk controls">
+      <div class="field date-control">
+        <label for="day">Date</label>
+        <input id="day" type="date" required>
+      </div>
+      <p class="summary" id="summary" aria-live="polite"></p>
+      <button type="button" class="primary walkin-toggle" id="walkin-toggle" aria-expanded="false" aria-controls="walkin-panel">Add walk-in</button>
+    </section>
+
+    <section class="walkin-panel panel" id="walkin-panel" aria-labelledby="walkin-title" hidden>
+      <div class="walkin-heading">
+        <div>
+          <p class="lane-kicker">Today’s queue</p>
+          <h2 id="walkin-title">Add a walk-in</h2>
+        </div>
+        <button type="button" class="walkin-close" id="walkin-close" aria-label="Close walk-in form">×</button>
+      </div>
+      <form id="walkin-form" class="walkin-form">
+        <div class="field">
+          <label for="walkin-doctor">Doctor</label>
+          <select id="walkin-doctor" required></select>
+        </div>
+        <div class="field">
+          <label for="walkin-name">Patient name</label>
+          <input id="walkin-name" type="text" autocomplete="off" required>
         </div>
         <p class="message" id="walkin-message" role="status" hidden></p>
         <button type="submit" class="primary" id="walkin-submit">Add to today's queue</button>
       </form>
     </section>
 
-    <section class="panel" aria-labelledby="day-title">
-      <h2 id="day-title">Schedule</h2>
-      <div class="toolbar">
-        <div class="field">
-          <label for="day">Date</label>
-          <input id="day" type="date" required>
-        </div>
-        <p class="summary" id="summary" aria-live="polite"></p>
-      </div>
-      <p class="message" id="list-message" role="status" hidden></p>
-    </section>
-
-    <div class="doctor-grid" id="doctors"></div>
+    <p class="message reception-list-message" id="list-message" role="status" hidden></p>
+    <div class="doctor-grid reception-doctor-grid" id="doctors"></div>
   </main>
 
   <script src="app.js"></script>

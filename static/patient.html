@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sunrise Family Clinic · My visits</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="patient.css">
 </head>
-<body class="app-page">
+<body class="app-page patient-page">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-inline">
@@ -24,46 +26,144 @@
 
   <p class="message center" id="page-message" role="alert" hidden></p>
 
-  <main class="container" id="content" hidden>
-    <section class="panel" aria-labelledby="book-title">
-      <h2 id="book-title">Book an appointment</h2>
-      <form id="book-form">
-        <div class="grid-2">
-          <div class="field">
-            <label for="doctor">Doctor</label>
-            <select id="doctor" required></select>
-          </div>
-          <div class="field">
-            <label for="date">Date</label>
-            <input id="date" type="date" required>
-          </div>
-        </div>
-
-        <fieldset>
-          <legend>Available times</legend>
-          <div class="slots" id="slots" aria-live="polite">
-            <p class="muted">Choose a doctor and date.</p>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label for="patient-name">Patient name</label>
-          <input id="patient-name" type="text" autocomplete="name" required>
-        </div>
-
-        <p class="message" id="book-message" role="status" hidden></p>
-
-        <button type="submit" class="primary" id="book-submit" disabled>Book appointment</button>
-      </form>
-    </section>
-
-    <section class="panel" aria-labelledby="mine-title">
+  <main class="container patient-container" id="content" hidden>
+    <section class="appointments-section" aria-labelledby="mine-title">
       <h2 id="mine-title">My appointments</h2>
       <p class="message" id="list-message" role="status" hidden></p>
       <div id="upcoming"></div>
       <h3 class="subhead" id="past-title" hidden>Past</h3>
       <div id="past"></div>
     </section>
+
+    <section class="queue-hero" id="queue-hero" hidden aria-labelledby="queue-title">
+      <div class="queue-hero-heading">
+        <div>
+          <p class="eyebrow" id="queue-eyebrow">Your visit</p>
+          <h1 id="queue-title">Your place in the queue</h1>
+        </div>
+      </div>
+
+      <div class="token-displays" id="token-displays" role="group" aria-label="Live queue tokens">
+        <div class="token-display" id="now-serving-display">
+          <span class="token-label">Now serving</span>
+          <strong class="token-number" id="now-serving-token">—</strong>
+        </div>
+        <div class="token-display token-display-you" id="your-token-display">
+          <span class="token-label">Your token</span>
+          <strong class="token-number" id="your-token">—</strong>
+        </div>
+      </div>
+
+      <div class="queue-visual" role="group" aria-label="Two people ahead of you, followed by your place">
+        <div class="queue-rail" aria-hidden="true"></div>
+        <figure class="queue-seat ahead-seat">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="3.1" class="marker-person"/>
+            <path d="M5.7 19c.5-3.6 2.8-5.6 6.3-5.6s5.8 2 6.3 5.6" class="marker-person"/>
+          </svg>
+          <figcaption>Ahead</figcaption>
+        </figure>
+        <figure class="queue-seat ahead-seat">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="3.1" class="marker-person"/>
+            <path d="M5.7 19c.5-3.6 2.8-5.6 6.3-5.6s5.8 2 6.3 5.6" class="marker-person"/>
+          </svg>
+          <figcaption>Ahead</figcaption>
+        </figure>
+        <figure class="queue-seat your-seat">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="8" r="3.1" class="marker-person"/>
+            <path d="M5.7 19c.5-3.6 2.8-5.6 6.3-5.6s5.8 2 6.3 5.6" class="marker-person"/>
+          </svg>
+          <figcaption>You</figcaption>
+        </figure>
+      </div>
+
+      <div class="called-details" id="called-details" hidden>
+        <p class="called-doctor" id="called-doctor">Dr. Asha, Room 1</p>
+        <p class="called-guidance">Please make your way to the room when you’re ready.</p>
+      </div>
+
+      <p class="queue-count" id="queue-count">
+        <span id="queue-people">2 people ahead</span>
+        <span aria-hidden="true">·</span>
+        <span id="queue-wait">about 30 min</span>
+      </p>
+      <p class="wait-explainer">Wait time is an estimate and may change as the queue moves.</p>
+      <div class="queue-footer">
+        <span class="refresh-note">
+          <span class="refresh-dot" aria-hidden="true"></span>
+          <span id="queue-updated">Queue updates every 10 seconds</span>
+        </span>
+        <span class="help-note">Need help checking in? Ask at reception.</span>
+      </div>
+    </section>
+    <p class="sr-only" id="queue-announcement" role="status" aria-live="polite" aria-atomic="true"></p>
+
+    <details class="booking-disclosure">
+      <summary>
+        <span id="booking-toggle-label">Book another visit</span>
+        <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+          <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </summary>
+      <div class="booking-panel">
+        <div class="booking-intro">
+          <p class="eyebrow">Sunrise Family Clinic</p>
+          <h2 id="book-title" tabindex="-1">Book a visit</h2>
+          <p>Choose a doctor, a day, and a time that works for you.</p>
+        </div>
+        <form id="book-form" class="booking-layout">
+          <div class="booking-steps">
+            <section class="booking-step" aria-labelledby="doctor-step-title">
+              <h3 id="doctor-step-title"><span>1</span> Choose a doctor</h3>
+              <div class="doctor-options" id="doctor-options" role="group" aria-label="Choose a doctor"></div>
+              <label for="doctor" class="sr-only">Doctor</label>
+              <select id="doctor" class="sr-only" tabindex="-1" aria-hidden="true" required></select>
+            </section>
+
+            <section class="booking-step" aria-labelledby="day-step-title">
+              <h3 id="day-step-title"><span>2</span> Choose a day</h3>
+              <div class="day-options" id="day-options" role="group" aria-label="Choose a day"></div>
+              <label for="date" class="sr-only">Date</label>
+              <input id="date" class="sr-only" type="date" required>
+            </section>
+
+            <section class="booking-step" aria-labelledby="time-step-title">
+              <h3 id="time-step-title"><span>3</span> Choose a time</h3>
+              <fieldset>
+                <legend class="sr-only">Available appointment times</legend>
+                <div class="slots" id="slots" aria-live="polite">
+                  <p class="muted">Choose a doctor and date.</p>
+                </div>
+              </fieldset>
+            </section>
+          </div>
+
+          <aside class="booking-summary" aria-labelledby="summary-title">
+            <p class="summary-eyebrow">Your visit</p>
+            <h3 id="summary-title">Appointment summary</h3>
+            <dl class="summary-details">
+              <div><dt>Doctor</dt><dd id="summary-doctor">Choose a doctor</dd></div>
+              <div><dt>Day</dt><dd id="summary-day">Choose a day</dd></div>
+              <div><dt>Time</dt><dd id="summary-time">Choose a time</dd></div>
+            </dl>
+
+            <div class="field summary-name-field">
+              <label for="patient-name">Your name</label>
+              <input id="patient-name" type="text" autocomplete="name" required>
+            </div>
+
+            <p class="message" id="book-message" role="status" hidden></p>
+
+            <button type="submit" class="primary summary-submit" id="book-submit" disabled>Book appointment</button>
+            <p class="summary-note">You can review the details before confirming.</p>
+          </aside>
+        </form>
+      </div>
+    </details>
+
+
   </main>
 
   <script src="app.js"></script>

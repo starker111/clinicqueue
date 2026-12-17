@@ -4,15 +4,21 @@
   const signedIn = document.getElementById("signed-in");
   const roleText = document.getElementById("role-text");
   const form = document.getElementById("auth-form");
-  const tabs = document.querySelectorAll(".tabs [role='tab']");
+  const formTitle = document.getElementById("form-title");
+  const formSub = document.getElementById("form-sub");
   const nameField = document.getElementById("name-field");
   const nameInput = document.getElementById("name");
   const emailInput = document.getElementById("email");
   const passwordInput = document.getElementById("password");
   const passwordHint = document.getElementById("password-hint");
   const toggleButton = document.getElementById("toggle-password");
+  const eyeOpen = toggleButton.querySelector(".eye-open");
+  const eyeClosed = toggleButton.querySelector(".eye-closed");
   const message = document.getElementById("message");
   const submitButton = document.getElementById("submit");
+  const submitLabelText = document.getElementById("submit-label");
+  const switchText = document.getElementById("switch-text");
+  const switchButton = document.getElementById("switch-mode");
   const logoutButton = document.getElementById("logout");
 
   let mode = "login"; // "login" or "register"
@@ -35,22 +41,26 @@
     mode = next;
     const isRegister = mode === "register";
 
-    tabs.forEach(function (tab) {
-      tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
-    });
+    formTitle.textContent = isRegister ? "Create an account" : "Log in";
+    formSub.textContent = isRegister
+      ? "Book visits and see your place in the queue."
+      : "Book visits and follow your place in the queue.";
+    switchText.textContent = isRegister ? "Already have an account?" : "New to Sunrise?";
+    switchButton.textContent = isRegister ? "Log in" : "Create an account";
+    document.title = "Sunrise Family Clinic · " + formTitle.textContent;
 
     nameField.hidden = !isRegister;
     nameInput.required = isRegister;
     passwordHint.hidden = !isRegister;
     passwordInput.minLength = isRegister ? 8 : 0;
     passwordInput.autocomplete = isRegister ? "new-password" : "current-password";
-    submitButton.textContent = submitLabel();
+    submitLabelText.textContent = submitLabel();
     clearMessage();
   }
 
   function setBusy(busy) {
     submitButton.disabled = busy;
-    submitButton.textContent = busy ? "Please wait…" : submitLabel();
+    submitLabelText.textContent = busy ? "Please wait…" : submitLabel();
   }
 
   async function showSignedIn() {
@@ -65,16 +75,17 @@
     signedIn.hidden = false;
   }
 
-  tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      setMode(tab.dataset.mode);
-    });
+  switchButton.addEventListener("click", function () {
+    setMode(mode === "login" ? "register" : "login");
+    (mode === "register" ? nameInput : emailInput).focus();
   });
 
   toggleButton.addEventListener("click", function () {
     const showing = passwordInput.type === "text";
     passwordInput.type = showing ? "password" : "text";
-    toggleButton.textContent = showing ? "Show" : "Hide";
+    eyeOpen.hidden = !showing;
+    eyeClosed.hidden = showing;
+    toggleButton.setAttribute("aria-label", showing ? "Show password" : "Hide password");
     toggleButton.setAttribute("aria-pressed", String(!showing));
   });
 
@@ -103,7 +114,7 @@
       if (error.status) {
         showMessage(error.message);
       } else {
-        showMessage("Can't reach the server. Is it running?");
+        showMessage("Can’t reach the server. Is it running?");
       }
     } finally {
       setBusy(false);

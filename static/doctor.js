@@ -19,6 +19,7 @@
   const summary = document.getElementById("summary");
   const listMessage = document.getElementById("list-message");
   const nowBox = document.getElementById("now");
+  const nextBox = document.getElementById("next");
   const waitingBox = document.getElementById("waiting");
   const arrivingBox = document.getElementById("arriving");
   const finishedBox = document.getElementById("finished");
@@ -166,6 +167,46 @@
     return a.slot.localeCompare(b.slot);
   }
 
+  function firstName(name) {
+    return String(name || "Patient").trim().split(/\s+/)[0];
+  }
+
+  function tokenLabel(item) {
+    return item.token || clinicToken(doctorId, item.slot);
+  }
+
+  function renderWaitingItem(item, index) {
+    const row = el("div", "doctor-queue-item" + (index === 0 ? " is-next" : ""));
+    row.append(el("span", "doctor-token-small", tokenLabel(item)));
+    const details = el("div", "doctor-queue-details");
+    details.append(el("strong", "", firstName(item.patient_name)), el("span", "", formatTime(item.slot)));
+    row.append(details);
+    if (index === 0) row.append(el("span", "doctor-next-mark", "Next"));
+    if (item.late) row.append(el("span", "tag-late", "Late"));
+    return row;
+  }
+
+  function renderNext(item) {
+    if (!item) {
+      fill(nextBox, [], "No patients waiting right now.");
+      return;
+    }
+    const card = el("div", "next-patient-content");
+    card.append(el("span", "next-token", tokenLabel(item)));
+    card.append(el("h3", "next-patient-name", firstName(item.patient_name)));
+    card.append(el("p", "next-appointment-time", "Appointment " + formatTime(item.slot)));
+    const appointment = {
+      id: item.id,
+      slot: item.slot,
+      patient_name: item.patient_name,
+      status: "Checked-in",
+    };
+    const action = renderAction(appointment);
+    action.classList.add("next-patient-action");
+    card.append(action);
+    nextBox.replaceChildren(card);
+  }
+
   async function load() {
     const date = dayInput.value;
     if (!date || doctorId === null) {
@@ -214,21 +255,10 @@
       );
 
       waitingTitle.textContent = "Waiting (" + queue.length + ")";
+      renderNext(queue[0]);
       fill(
         waitingBox,
-        queue.map(function (item, index) {
-          const asAppointment = {
-            id: item.id,
-            slot: item.slot,
-            patient_name: item.patient_name,
-            status: "Checked-in",
-          };
-          return renderRow(asAppointment, {
-            position: item.position,
-            late: item.late,
-            next: index === 0,
-          });
-        }),
+        queue.map(renderWaitingItem),
         "Nobody is waiting."
       );
 

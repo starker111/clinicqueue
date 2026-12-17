@@ -232,6 +232,7 @@ def test_walk_in_gets_the_next_free_slot(client, receptionist, monkeypatch):
     r = client.post("/walk-ins", headers=receptionist, json={"doctor_id": 1, "patient_name": "Walker"})
     assert r.status_code == 201
     assert r.json()["slot"] == "10:15" and r.json()["status"] == "Checked-in"
+    assert r.json()["token"] == "A-02"
 
 
 def test_patient_cannot_add_a_walk_in(client, patient):

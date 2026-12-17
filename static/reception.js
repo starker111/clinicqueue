@@ -22,6 +22,9 @@
   const walkinName = document.getElementById("walkin-name");
   const walkinMessage = document.getElementById("walkin-message");
   const walkinButton = document.getElementById("walkin-submit");
+  const walkinToggle = document.getElementById("walkin-toggle");
+  const walkinPanel = document.getElementById("walkin-panel");
+  const walkinClose = document.getElementById("walkin-close");
   const dayInput = document.getElementById("day");
   const summary = document.getElementById("summary");
   const listMessage = document.getElementById("list-message");
@@ -61,8 +64,9 @@
 
   async function setStatus(appointmentId, status) {
     hideMessage(listMessage);
+    let result = null;
     try {
-      await api("/appointments/" + appointmentId + "/status", {
+      result = await api("/appointments/" + appointmentId + "/status", {
         method: "PATCH",
         body: JSON.stringify({ status: status }),
       });
@@ -75,6 +79,14 @@
     }
     confirmingId = null;
     await load();
+    if (result && result.rescheduled) {
+      showMessage(
+        listMessage,
+        "Late arrival moved from " + formatTime(result.previous_slot) + " to " +
+          formatTime(result.slot) + " (" + result.token + ") and placed after the current queue.",
+        "success"
+      );
+    }
   }
 
   function renderActions(appointment) {
@@ -122,63 +134,110 @@
 
   // ---------- drawing the page ----------
 
-  function renderRow(appointment, position, late) {
-    const row = el("div", "row");
+  function ticketToken(appointment) {
+    return appointment.token || clinicToken(appointment.doctor_id, appointment.slot);
+  }
 
-    const main = el("div", "row-main");
-    const name = el("div", "row-name");
-    if (position) {
-      name.append(el("span", "position", String(position)));
-    }
-    name.append(document.createTextNode(appointment.patient_name));
+  function renderTicket(appointment, late) {
+    const ticket = el("article", "desk-ticket");
+    const top = el("div", "ticket-top");
+    top.append(
+      el("strong", "ticket-token", ticketToken(appointment)),
+      el("time", "ticket-time", formatTime(appointment.slot))
+    );
+
+    const patient = el("div", "ticket-patient");
+    const firstName = (appointment.patient_name || "Patient").trim().split(/\s+/)[0] || "Patient";
+    patient.append(el("strong", "ticket-first-name", firstName));
     if (late) {
-      name.append(el("span", "tag-late", "Late"));
+      patient.append(el("span", "tag-late", "Late"));
     }
-    main.append(name, el("div", "muted", formatTime(appointment.slot)));
-
-    const side = el("div", "row-side");
-    side.append(el("span", badgeClass(appointment.status), appointment.status));
-    row.append(main, side);
+    ticket.append(top, patient);
 
     if ((ACTIONS[appointment.status] || []).length > 0) {
-      row.append(renderActions(appointment));
+      ticket.append(renderActions(appointment));
+    } else {
+      ticket.append(el("span", badgeClass(appointment.status), appointment.status));
     }
-    return row;
+    return ticket;
+  }
+
+  function renderLaneSection(title, items, renderItem, emptyText) {
+    const section = el("section", "lane-section");
+    const heading = el("div", "lane-section-heading");
+    heading.append(el("h3", "sub-head", title), el("span", "lane-count", String(items.length)));
+    section.append(heading);
+    if (items.length === 0) {
+      section.append(el("p", "lane-empty", emptyText));
+    } else {
+      items.forEach(function (item) {
+        section.append(renderItem(item));
+      });
+    }
+    return section;
   }
 
   function renderDoctor(doctor, appointments, queue) {
-    const card = el("section", "panel doctor-card");
-    card.append(el("h2", "", doctor.name), el("p", "muted", doctor.specialty));
+    const card = el("section", "doctor-lane");
+    const heading = el("header", "doctor-lane-heading");
+    heading.append(
+      el("div", "doctor-lane-name", doctor.name),
+      el("p", "doctor-lane-specialty", doctor.specialty)
+    );
+    card.append(heading);
 
-    card.append(el("h3", "sub-head", "Waiting (" + queue.length + ")"));
-    if (queue.length === 0) {
-      card.append(el("p", "muted", "Nobody is waiting."));
-    }
-    queue.forEach(function (item) {
+    const waiting = queue.map(function (item) {
       const asAppointment = {
         id: item.id,
+        doctor_id: doctor.id,
         slot: item.slot,
         patient_name: item.patient_name,
         status: "Checked-in",
+        token: item.token,
       };
-      card.append(renderRow(asAppointment, item.position, item.late));
+      return { appointment: asAppointment, late: item.late };
     });
 
-    const others = appointments
-      .filter(function (a) {
-        return a.status !== "Checked-in";
-      })
-      .sort(function (a, b) {
-        return a.slot.localeCompare(b.slot);
+    const withDoctor = appointments
+      .filter(function (appointment) { return appointment.status === "With doctor"; })
+      .sort(function (a, b) { return a.slot.localeCompare(b.slot); });
+    const arriving = appointments
+      .filter(function (appointment) { return appointment.status === "Booked"; })
+      .sort(function (a, b) { return a.slot.localeCompare(b.slot); });
+    const completed = appointments
+      .filter(function (appointment) { return appointment.status === "Done" || appointment.status === "No-show"; })
+      .sort(function (a, b) { return a.slot.localeCompare(b.slot); });
+
+    card.append(
+      renderLaneSection(
+        "Waiting",
+        waiting,
+        function (item) { return renderTicket(item.appointment, item.late); },
+        "No one waiting right now."
+      ),
+      renderLaneSection(
+        "With doctor",
+        withDoctor,
+        function (appointment) { return renderTicket(appointment, false); },
+        "No visits in progress."
+      ),
+      renderLaneSection(
+        "Arriving later",
+        arriving,
+        function (appointment) { return renderTicket(appointment, false); },
+        "No more arrivals scheduled."
+      )
+    );
+
+    if (completed.length > 0) {
+      const archive = el("details", "lane-completed");
+      const archiveHeading = el("summary", "", "Completed / no-show (" + completed.length + ")");
+      archive.append(archiveHeading);
+      completed.forEach(function (appointment) {
+        archive.append(renderTicket(appointment, false));
       });
-
-    card.append(el("h3", "sub-head", "Schedule"));
-    if (others.length === 0) {
-      card.append(el("p", "muted", "Nothing else booked for this day."));
+      card.append(archive);
     }
-    others.forEach(function (a) {
-      card.append(renderRow(a, null, false));
-    });
     return card;
   }
 
@@ -255,7 +314,8 @@
       });
       showMessage(
         walkinMessage,
-        walkinName.value.trim() + " added to the queue (slot " + formatTime(result.slot) + ").",
+        walkinName.value.trim() + " added after the current queue at " +
+          formatTime(result.slot) + " (" + result.token + ").",
         "success"
       );
       walkinName.value = "";
@@ -271,6 +331,21 @@
       walkinButton.disabled = false;
       walkinButton.textContent = "Add to today's queue";
     }
+  });
+
+  walkinToggle.addEventListener("click", function () {
+    const open = walkinPanel.hidden;
+    walkinPanel.hidden = !open;
+    walkinToggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      walkinDoctor.focus();
+    }
+  });
+
+  walkinClose.addEventListener("click", function () {
+    walkinPanel.hidden = true;
+    walkinToggle.setAttribute("aria-expanded", "false");
+    walkinToggle.focus();
   });
 
   dayInput.addEventListener("change", function () {

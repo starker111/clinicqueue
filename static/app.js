@@ -87,6 +87,17 @@ function pad(number) {
   return String(number).padStart(2, "0");
 }
 
+// Fallback formatter for older API responses; new responses include `token`.
+function clinicToken(doctorId, slot) {
+  const doctor = Number(doctorId);
+  const letter = doctor >= 1 && doctor <= 26
+    ? String.fromCharCode(64 + doctor)
+    : "Q";
+  const parts = String(slot).split(":").map(Number);
+  const number = Math.floor(((parts[0] - 10) * 60 + parts[1]) / 15) + 1;
+  return letter + "-" + String(number).padStart(2, "0");
+}
+
 // Today's date as YYYY-MM-DD in the visitor's own time zone.
 function todayString() {
   const now = new Date();

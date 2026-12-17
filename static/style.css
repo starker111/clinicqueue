@@ -1,33 +1,83 @@
+/* Shared look for every page: colours, fonts, forms, buttons, messages.
+   The waiting-room palette: corridor-green walls, a glowing amber display,
+   blue chairs, and a signal-coral alert. */
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/atkinson-hyperlegible-next-latin-700-normal.woff2") format("woff2");
+}
+
+/* Dot-matrix face, used only for the token display and token numbers. */
+@font-face {
+  font-family: "Doto";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("fonts/doto-latin-800-normal.woff2") format("woff2");
+}
+
 :root {
-  --bg: #f3f7f7;
+  /* the room */
+  --wall: #0e3b33;
+  --wall-deep: #0a2a25;
+  --glow: #ffb020;
+  --seat: #3b6ea5;
+  --signal: #e4572e;
+
+  /* the page */
+  --bg: #f6f9f7;
   --card: #ffffff;
-  --text: #12302e;
-  --muted: #5b7370;
-  --border: #d5e2e0;
-  --primary: #0f766e;
-  --primary-hover: #0b5f58;
-  --primary-soft: #e0f2f0;
+  --text: #14201d;
+  --muted: #4f625e;
+  --border: #cbd8d3;
+  --primary: #0e3b33;
+  --primary-hover: #165246;
+  --primary-soft: #e1eee9;
   --on-primary: #ffffff;
-  --danger: #b42318;
-  --danger-soft: #fdecea;
-  --shadow: 0 10px 30px rgba(15, 60, 55, 0.08);
+  --danger: #a82f17;
+  --danger-soft: #fce9e4;
+  --shadow: 0 10px 30px rgba(14, 59, 51, 0.1);
+
+  --font-text: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system,
+    "Segoe UI", Roboto, "Noto Sans", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+  --font-display: "Doto", ui-monospace, "Courier New", monospace;
+
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d1a19;
-    --card: #142826;
-    --text: #e6f2f0;
-    --muted: #9bb5b1;
-    --border: #274542;
-    --primary: #2dd4bf;
-    --primary-hover: #5eead4;
-    --primary-soft: #16403c;
-    --on-primary: #06201d;
-    --danger: #fda29b;
-    --danger-soft: #3b1a17;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --bg: #0b1f1b;
+    --card: #112a25;
+    --text: #e6f1ed;
+    --muted: #a3b9b2;
+    --border: #2a4a43;
+    --primary: #7fd6b8;
+    --primary-hover: #a4e6cf;
+    --primary-soft: #17403a;
+    --on-primary: #072019;
+    --danger: #ff9b85;
+    --danger-soft: #3a1c16;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     color-scheme: dark;
   }
 }
@@ -47,35 +97,38 @@ body {
 
 body {
   min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-text);
+  font-size: 1.0625rem; /* 17px: a little larger than usual, easier to read */
+  line-height: 1.55;
 }
 
-.card {
-  width: 100%;
-  max-width: 400px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-  padding: 28px 24px 22px;
+h1,
+h2,
+h3 {
+  line-height: 1.2;
 }
 
-.brand {
-  text-align: center;
-  margin-bottom: 22px;
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.muted {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 
 .logo {
   width: 52px;
   height: 52px;
-  margin: 0 auto 12px;
   display: grid;
   place-items: center;
   border-radius: 14px;
@@ -83,79 +136,35 @@ body {
   color: var(--primary);
 }
 
-h1 {
-  margin: 0;
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
-}
-
-h2 {
-  margin: 0 0 6px;
-  font-size: 1.15rem;
-}
-
-.tagline,
-.muted {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 20px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.tabs button {
-  padding: 9px 8px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.93rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tabs button[aria-selected="true"] {
-  background: var(--card);
-  color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
+/* ---------- forms ---------- */
 
 .field {
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 label {
   display: block;
   margin-bottom: 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 input {
   width: 100%;
-  height: 46px;
+  height: 50px;
   padding: 0 14px;
-  border: 1px solid var(--border);
+  border: 2px solid var(--border);
   border-radius: 10px;
   background: var(--card);
   color: var(--text);
   font: inherit;
-  font-size: 1rem; /* 16px stops iPhones zooming in on focus */
+  font-size: 1.0625rem; /* 17px also stops iPhones zooming in on focus */
 }
 
 input:focus-visible,
-button:focus-visible {
-  outline: 3px solid var(--primary);
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--seat);
   outline-offset: 2px;
 }
 
@@ -164,7 +173,7 @@ button:focus-visible {
 }
 
 .password-wrap input {
-  padding-right: 68px;
+  padding-right: 76px;
 }
 
 .toggle {
@@ -172,37 +181,30 @@ button:focus-visible {
   top: 50%;
   right: 6px;
   transform: translateY(-50%);
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--primary);
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .hint {
   margin: 6px 0 0;
   color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.message {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--danger-soft);
-  color: var(--danger);
   font-size: 0.9rem;
 }
 
+/* ---------- buttons ---------- */
+
 .primary {
   width: 100%;
-  height: 48px;
+  height: 52px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--primary);
   color: var(--on-primary);
   font: inherit;
@@ -222,28 +224,72 @@ button:focus-visible {
 
 .secondary {
   width: 100%;
-  height: 46px;
+  height: 48px;
   margin-top: 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.notice {
-  margin: 22px 0 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.8rem;
-  text-align: center;
+.text-button {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- messages (an icon too, so colour is never the only signal) ---------- */
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.message::before {
+  content: "!";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--danger);
+  color: var(--danger-soft);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.message.success {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.message.success::before {
+  content: "\2713";
+  background: var(--primary);
+  color: var(--primary-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
+    animation: none !important;
     transition: none !important;
   }
 }

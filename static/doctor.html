@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sunrise Family Clinic · My patients</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="doctor.css">
 </head>
-<body class="app-page">
+<body class="app-page doctor-page">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-inline">
@@ -16,7 +18,7 @@
             <path d="M12 5v14M5 12h14"/>
           </svg>
         </span>
-        <strong>Doctor</strong>
+        <strong>Sunrise Family Clinic</strong>
       </div>
       <button type="button" class="link-button" id="logout">Log out</button>
     </div>
@@ -24,39 +26,53 @@
 
   <p class="message center" id="page-message" role="alert" hidden></p>
 
-  <main class="container" id="content" hidden>
-    <section class="panel" aria-labelledby="doctor-name">
-      <h2 id="doctor-name"></h2>
-      <p class="muted" id="doctor-specialty"></p>
-      <div class="toolbar">
-        <div class="field">
-          <label for="day">Date</label>
-          <input id="day" type="date" required>
-        </div>
-        <p class="summary" id="summary" aria-live="polite"></p>
+  <main class="container doctor-container" id="content" hidden>
+    <section class="doctor-toolbar" aria-labelledby="doctor-name">
+      <div>
+        <h1 id="doctor-name"></h1>
+        <p class="doctor-specialty" id="doctor-specialty"></p>
       </div>
-      <p class="message" id="list-message" role="status" hidden></p>
+      <div class="field doctor-date-field">
+        <label for="day">Date</label>
+        <input id="day" type="date" required>
+      </div>
+      <p class="summary" id="summary" aria-live="polite"></p>
     </section>
 
-    <section class="panel" aria-labelledby="now-title">
-      <h2 id="now-title">With you now</h2>
-      <div id="now"></div>
-    </section>
+    <p class="message doctor-list-message" id="list-message" role="status" hidden></p>
 
-    <section class="panel" aria-labelledby="waiting-title">
-      <h2 id="waiting-title">Waiting</h2>
-      <div id="waiting"></div>
-    </section>
+    <div class="doctor-dashboard">
+      <section class="doctor-panel with-you-panel" aria-labelledby="now-title">
+        <h2 id="now-title">With you now</h2>
+        <div id="now"></div>
+      </section>
 
-    <section class="panel" aria-labelledby="arriving-title">
-      <h2 id="arriving-title">Still to arrive</h2>
-      <div id="arriving"></div>
-    </section>
+      <section class="doctor-panel next-panel" aria-labelledby="next-title">
+        <p class="doctor-kicker">Up next</p>
+        <h2 id="next-title">Next patient</h2>
+        <div id="next"></div>
+      </section>
 
-    <section class="panel" aria-labelledby="finished-title">
-      <h2 id="finished-title">Finished</h2>
-      <div id="finished"></div>
-    </section>
+      <aside class="doctor-side-panel">
+        <section class="doctor-panel side-list-panel" aria-labelledby="waiting-title">
+          <div class="side-heading">
+            <h2 id="waiting-title">Waiting</h2>
+            <p class="side-caption">Next patient shown in the center</p>
+          </div>
+          <div id="waiting"></div>
+        </section>
+
+        <section class="doctor-panel side-list-panel" aria-labelledby="arriving-title">
+          <h2 id="arriving-title">Still to arrive</h2>
+          <div id="arriving"></div>
+        </section>
+
+        <details class="doctor-finished-panel">
+          <summary id="finished-title">Finished</summary>
+          <div id="finished"></div>
+        </details>
+      </aside>
+    </div>
   </main>
 
   <script src="app.js"></script>

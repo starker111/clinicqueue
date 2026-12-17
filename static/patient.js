@@ -16,15 +16,37 @@
   const nameInput = document.getElementById("patient-name");
   const bookMessage = document.getElementById("book-message");
   const bookButton = document.getElementById("book-submit");
+  const doctorOptions = document.getElementById("doctor-options");
+  const dayOptions = document.getElementById("day-options");
+  const summaryDoctor = document.getElementById("summary-doctor");
+  const summaryDay = document.getElementById("summary-day");
+  const summaryTime = document.getElementById("summary-time");
+  const bookingDisclosure = document.querySelector(".booking-disclosure");
+  const bookingToggleLabel = document.getElementById("booking-toggle-label");
   const listMessage = document.getElementById("list-message");
   const upcomingBox = document.getElementById("upcoming");
   const pastBox = document.getElementById("past");
   const pastTitle = document.getElementById("past-title");
+  const queuePeople = document.getElementById("queue-people");
+  const queueWait = document.getElementById("queue-wait");
+  const queueUpdated = document.getElementById("queue-updated");
+  const queueVisual = document.querySelector(".queue-visual");
+  const queueHero = document.getElementById("queue-hero");
+  const queueEyebrow = document.getElementById("queue-eyebrow");
+  const queueTitle = document.getElementById("queue-title");
+  const nowServingDisplay = document.getElementById("now-serving-display");
+  const nowServingToken = document.getElementById("now-serving-token");
+  const yourToken = document.getElementById("your-token");
+  const calledDetails = document.getElementById("called-details");
+  const calledDoctor = document.getElementById("called-doctor");
+  const queueAnnouncement = document.getElementById("queue-announcement");
 
   let doctors = [];
   let selectedSlot = null;
   let slotsRequest = 0; // lets us ignore an old answer if the person changed their choice
   let confirmingId = null; // the appointment whose "Are you sure?" is open
+  let announcedCallId = null;
+  let initialAppointmentsLoaded = false;
 
   // ---------- small helpers ----------
 
@@ -66,10 +88,245 @@
     bookButton.disabled = !selectedSlot;
   }
 
+  function localDateString(value) {
+    return value.getFullYear() + "-" + pad(value.getMonth() + 1) + "-" + pad(value.getDate());
+  }
+
+  function dateLabel(value) {
+    if (!value) return "Choose a day";
+    const parts = value.split("-").map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }).replace(",", "");
+  }
+
+  function updateDoctorSelection() {
+    const selected = doctors.find(function (doctor) {
+      return String(doctor.id) === doctorSelect.value;
+    });
+    summaryDoctor.textContent = selected
+      ? selected.name + (selected.specialty ? ", " + selected.specialty : "")
+      : "Choose a doctor";
+    doctorOptions.querySelectorAll(".doctor-chip").forEach(function (button) {
+      const active = button.dataset.doctorId === doctorSelect.value;
+      button.setAttribute("aria-pressed", String(active));
+      button.classList.toggle("is-selected", active);
+    });
+  }
+
+  function renderDoctorOptions() {
+    doctorOptions.replaceChildren();
+    doctors.forEach(function (doctor) {
+      const button = el("button", "doctor-chip");
+      button.type = "button";
+      button.dataset.doctorId = String(doctor.id);
+      button.setAttribute("aria-pressed", "false");
+
+      const initials = doctor.name
+        .replace(/^Dr\.?\s*/i, "")
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(function (part) { return part[0]; })
+        .join("")
+        .toUpperCase();
+      const avatar = el("span", "doctor-avatar", initials || "MD");
+      const copy = el("span", "doctor-chip-copy");
+      copy.append(el("strong", "doctor-chip-name", doctor.name));
+      copy.append(el("span", "doctor-chip-specialty", doctor.specialty));
+      const check = el("span", "doctor-chip-check", "✓");
+      check.setAttribute("aria-hidden", "true");
+      button.append(avatar, copy, check);
+      button.addEventListener("click", function () {
+        doctorSelect.value = String(doctor.id);
+        doctorSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      doctorOptions.append(button);
+    });
+    updateDoctorSelection();
+  }
+
+  function updateDaySelection() {
+    const value = dateInput.value;
+    summaryDay.textContent = dateLabel(value);
+    dayOptions.querySelectorAll(".day-chip").forEach(function (button) {
+      const active = button.dataset.date === value;
+      button.setAttribute("aria-pressed", String(active));
+      button.classList.toggle("is-selected", active);
+    });
+  }
+
+  function renderDayOptions() {
+    dayOptions.replaceChildren();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    for (let offset = 0; offset < 7; offset += 1) {
+      const day = new Date(today);
+      day.setDate(today.getDate() + offset);
+      const value = localDateString(day);
+      const button = el("button", "day-chip");
+      button.type = "button";
+      button.dataset.date = value;
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", day.toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }));
+      button.append(
+        el("span", "day-name", offset === 0 ? "Today" : day.toLocaleDateString("en-IN", { weekday: "short" })),
+        el("span", "day-number", String(day.getDate()).padStart(2, "0")),
+        el("span", "day-month", day.toLocaleDateString("en-IN", { month: "short" }))
+      );
+      button.addEventListener("click", function () {
+        dateInput.value = value;
+        dateInput.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      dayOptions.append(button);
+    }
+    updateDaySelection();
+  }
+
+  function clinicSlots() {
+    const slots = [];
+    for (let minute = 10 * 60; minute < 18 * 60; minute += 15) {
+      slots.push(pad(Math.floor(minute / 60)) + ":" + pad(minute % 60));
+    }
+    return slots;
+  }
+
+  function unavailableSlot(slot) {
+    const ticket = el("div", "slot slot-unavailable");
+    ticket.setAttribute("role", "img");
+    ticket.setAttribute("aria-label", formatTime(slot) + ", unavailable");
+    const lock = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    lock.setAttribute("viewBox", "0 0 16 16");
+    lock.setAttribute("aria-hidden", "true");
+    const shackle = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    shackle.setAttribute("d", "M4.5 7V5a3.5 3.5 0 0 1 7 0v2");
+    const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    body.setAttribute("x", "3");
+    body.setAttribute("y", "7");
+    body.setAttribute("width", "10");
+    body.setAttribute("height", "7");
+    body.setAttribute("rx", "1.5");
+    lock.append(shackle, body);
+    ticket.append(lock, el("span", "slot-time", formatTime(slot)));
+    return ticket;
+  }
+
+  // Keep the progress markers in step with the queue position already returned
+  // for the patient's appointment. Extra people collapse into a +N marker.
+  function updateSeatVisual(ahead) {
+    const yourSeat = queueVisual.querySelector(".your-seat");
+    const sampleSeat = queueVisual.querySelector(".ahead-seat");
+    const seats = Array.from(queueVisual.querySelectorAll(".ahead-seat"));
+    const shownSeats = Math.min(ahead, 2);
+
+    while (seats.length < shownSeats && sampleSeat) {
+      const seat = sampleSeat.cloneNode(true);
+      queueVisual.insertBefore(seat, yourSeat);
+      seats.push(seat);
+    }
+    seats.forEach(function (seat, index) {
+      seat.hidden = index >= shownSeats;
+    });
+
+    const more = queueVisual.querySelector(".seat-more");
+    if (ahead > 2) {
+      const marker = more || el("span", "seat-more");
+      marker.textContent = "+" + (ahead - 2);
+      marker.setAttribute("aria-label", (ahead - 2) + " more people ahead");
+      queueVisual.insertBefore(marker, yourSeat);
+    } else if (more) {
+      more.remove();
+    }
+
+    queueVisual.setAttribute(
+      "aria-label",
+      ahead + (ahead === 1 ? " person ahead of you" : " people ahead of you") + ", followed by your place"
+    );
+  }
+
+  function updateQueueHero(upcoming, positions) {
+    const called = upcoming.find(function (appointment) {
+      return appointment.status === "With doctor";
+    });
+
+    if (called) {
+      const doctor = doctors.find(function (item) {
+        return item.id === called.doctor_id;
+      });
+      const doctorName = doctor ? doctor.name : "Your doctor";
+      queueHero.hidden = false;
+      queueHero.classList.add("is-called");
+      queueEyebrow.textContent = "Your turn";
+      queueTitle.textContent = "Please go in";
+      calledDoctor.textContent = doctorName + ", Room 1";
+      yourToken.textContent = called.token || clinicToken(called.doctor_id, called.slot);
+      calledDetails.hidden = false;
+      nowServingDisplay.hidden = true;
+      queuePeople.hidden = true;
+      queueWait.hidden = true;
+      document.querySelector(".queue-count").hidden = true;
+      document.querySelector(".wait-explainer").hidden = true;
+      queueVisual.setAttribute("aria-label", "Your place is highlighted. The earlier queue markers have passed.");
+
+      // The appointments endpoint is scoped to this signed-in patient, so
+      // this polite announcement updates only this person's own screen.
+      if (announcedCallId !== called.id) {
+        queueAnnouncement.textContent = "Your turn has arrived. Please go in to Room 1 to see " + doctorName + ".";
+        announcedCallId = called.id;
+      }
+      return;
+    }
+
+    announcedCallId = null;
+    queueAnnouncement.textContent = "";
+    queueHero.classList.remove("is-called");
+    queueEyebrow.textContent = "Your visit";
+    queueTitle.textContent = "Your place in the queue";
+    calledDetails.hidden = true;
+    nowServingDisplay.hidden = false;
+    queuePeople.hidden = false;
+    queueWait.hidden = false;
+    document.querySelector(".queue-count").hidden = false;
+    document.querySelector(".wait-explainer").hidden = false;
+
+    const checkedIn = upcoming.find(function (appointment) {
+      return appointment.status === "Checked-in";
+    });
+    queueHero.hidden = !checkedIn;
+    const checkedInPosition = checkedIn ? positions[checkedIn.id] : null;
+    if (checkedIn) {
+      yourToken.textContent = (checkedInPosition && checkedInPosition.token) ||
+        checkedIn.token || clinicToken(checkedIn.doctor_id, checkedIn.slot);
+      nowServingToken.textContent = (checkedInPosition && checkedInPosition.now_serving) || "—";
+    }
+    if (checkedInPosition && typeof checkedInPosition.ahead === "number") {
+      const ahead = checkedInPosition.ahead;
+      updateSeatVisual(ahead);
+      queuePeople.textContent = ahead === 0
+        ? "You're next in line"
+        : ahead + " " + (ahead === 1 ? "person" : "people") + " ahead";
+      queueWait.textContent = ahead === 0
+        ? "Please be ready"
+        : "about " + (ahead * 15) + " min";
+    } else {
+      queuePeople.textContent = "Check in to see your place";
+      queueWait.textContent = "Your place appears after check-in";
+    }
+  }
+
   // ---------- booking ----------
 
   async function loadSlots() {
     selectedSlot = null;
+    summaryTime.textContent = "Choose a time";
     updateBookButton();
 
     const doctorId = doctorSelect.value;
@@ -95,6 +352,7 @@
         return;
       }
 
+      const availableSlots = new Set(data.slots);
       let slots = data.slots;
       if (date === todayString()) {
         const now = nowHHMM();
@@ -103,12 +361,10 @@
         });
       }
 
-      if (slots.length === 0) {
-        slotsBox.replaceChildren(el("p", "muted", "No free times on this day. Try another date."));
-        return;
-      }
-
-      const chips = slots.map(function (slot) {
+      const chips = clinicSlots().map(function (slot) {
+        if (!availableSlots.has(slot) || (date === todayString() && slot <= nowHHMM())) {
+          return unavailableSlot(slot);
+        }
         const wrapper = el("div", "slot");
         const input = el("input");
         input.type = "radio";
@@ -117,6 +373,7 @@
         input.id = "slot-" + slot.replace(":", "");
         input.addEventListener("change", function () {
           selectedSlot = slot;
+          summaryTime.textContent = formatTime(slot);
           updateBookButton();
         });
         const label = el("label", "", formatTime(slot));
@@ -124,6 +381,9 @@
         wrapper.append(input, label);
         return wrapper;
       });
+      if (slots.length === 0) {
+        chips.push(el("p", "slot-notice", "No available times on this day. Choose another day."));
+      }
       slotsBox.replaceChildren(...chips);
     } catch (error) {
       if (mine !== slotsRequest) {
@@ -162,11 +422,12 @@
         /* remembering the name is only a convenience */
       }
       showMessage(
-        bookMessage,
+        listMessage,
         "Booked for " + formatDate(result.appointment_date) + " at " + formatTime(result.slot) + ".",
         "success"
       );
       await Promise.all([loadSlots(), loadAppointments()]);
+      bookingDisclosure.open = false;
     } catch (error) {
       if (error.status === 401) {
         goToLogin();
@@ -184,12 +445,40 @@
 
   doctorSelect.addEventListener("change", function () {
     hideMessage(bookMessage);
+    updateDoctorSelection();
     loadSlots();
   });
 
   dateInput.addEventListener("change", function () {
     hideMessage(bookMessage);
+    updateDaySelection();
     loadSlots();
+  });
+
+  bookingDisclosure.addEventListener("toggle", function () {
+    const isOpen = bookingDisclosure.open;
+    document.body.classList.toggle("booking-open", isOpen);
+    bookingToggleLabel.textContent = isOpen ? "Close booking" : "Book another visit";
+    [
+      document.querySelector(".topbar"),
+      pageMessage,
+      queueHero,
+      document.getElementById("queue-announcement"),
+      document.querySelector(".appointments-section"),
+    ].forEach(function (node) {
+      node.inert = isOpen;
+    });
+    if (isOpen) {
+      document.getElementById("book-title").focus();
+    } else {
+      bookingDisclosure.querySelector("summary").focus();
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && bookingDisclosure.open) {
+      bookingDisclosure.open = false;
+    }
   });
 
   // ---------- my appointments ----------
@@ -215,27 +504,46 @@
 
     const info = el("div");
     info.append(
-      el("div", "appt-title", doctor ? doctor.name : "Doctor"),
+      el(
+        "div",
+        "appt-title",
+        doctor
+          ? doctor.name + (doctor.specialty ? ", " + doctor.specialty : "")
+          : "Doctor"
+      ),
       el(
         "p",
         "muted",
-        formatDate(appointment.appointment_date) + " · " + formatTime(appointment.slot)
-      ),
-      el("p", "muted", "For " + appointment.patient_name)
+        formatDate(appointment.appointment_date).replace(",", "") + ", " + formatTime(appointment.slot)
+      )
     );
 
     const badgeClass = "badge " + appointment.status.toLowerCase().replace(/\s+/g, "-");
-    top.append(info, el("span", badgeClass, appointment.status));
+    const badge = el("span", badgeClass);
+    if (appointment.status === "Checked-in") {
+      const clock = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      clock.setAttribute("viewBox", "0 0 16 16");
+      clock.setAttribute("aria-hidden", "true");
+      const face = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      face.setAttribute("cx", "8");
+      face.setAttribute("cy", "8");
+      face.setAttribute("r", "6");
+      const hands = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      hands.setAttribute("d", "M8 4.5v3.8l2.5 1.4");
+      clock.append(face, hands);
+      badge.append(clock, document.createTextNode("Checked in"));
+    } else {
+      badge.textContent = appointment.status;
+    }
+    top.append(info, badge);
     card.append(top);
 
-    if (appointment.status === "Checked-in") {
-      const text = queueText(position);
-      if (text) {
-        card.append(el("p", "queue-note", text));
-      }
-    }
     if (appointment.status === "With doctor") {
       card.append(el("p", "queue-note", "You're with the doctor now."));
+    }
+
+    if (appointment.status === "Booked") {
+      card.append(el("p", "queue-note", "Check in at reception when you arrive to join the queue."));
     }
 
     if (appointment.status === "Booked") {
@@ -314,6 +622,9 @@
           })
       );
 
+      updateQueueHero(upcoming, positions);
+      queueUpdated.textContent = "Updated just now · refreshes every 10 sec";
+
       if (upcoming.length === 0) {
         upcomingBox.replaceChildren(el("p", "muted", "No upcoming appointments. Book one above."));
       } else {
@@ -330,11 +641,19 @@
           return renderAppointment(a, null);
         })
       );
+
+      if (!initialAppointmentsLoaded) {
+        initialAppointmentsLoaded = true;
+        if (upcoming.length === 0) {
+          bookingDisclosure.open = true;
+        }
+      }
     } catch (error) {
       if (error.status === 401) {
         goToLogin();
         return;
       }
+      queueUpdated.textContent = "Couldn't refresh just now · retrying";
       showMessage(listMessage, readableError(error));
     }
   }
@@ -372,16 +691,21 @@
       }
 
       doctors = await api("/doctors");
+      const doctorPlaceholder = el("option", "", "Choose a doctor");
+      doctorPlaceholder.value = "";
       doctorSelect.replaceChildren(
+        doctorPlaceholder,
         ...doctors.map(function (d) {
           const option = el("option", "", d.name + " · " + d.specialty);
           option.value = String(d.id);
           return option;
         })
       );
+      renderDoctorOptions();
 
       dateInput.min = todayString();
       dateInput.value = todayString();
+      renderDayOptions();
       try {
         nameInput.value = localStorage.getItem(NAME_KEY) || "";
       } catch (e) {

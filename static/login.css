@@ -1,0 +1,452 @@
+/* Login page presentation. The source image is kept at its uploaded resolution. */
+body.login {
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: #103d34;
+  color: #14201d;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.clinic-env {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(90deg, rgba(4, 24, 19, 0.08), rgba(4, 24, 19, 0.02) 48%, rgba(4, 24, 19, 0.14)),
+    url("images/clinicqueue-login.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.login-stage {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: clamp(20px, 4vh, 42px) clamp(24px, 7vw, 112px);
+}
+
+.card-column {
+  display: flex;
+  justify-content: center;
+  width: min(100%, 430px);
+}
+
+@media (max-width: 760px) {
+  .clinic-env {
+    background-position: 35% center;
+  }
+
+  .login-stage {
+    justify-content: center;
+    align-items: flex-end;
+    min-height: 100svh;
+    padding: 12vh 0 0;
+  }
+
+  .card-column {
+    width: 100%;
+  }
+
+  .glass-card {
+    border-radius: 26px 26px 0 0;
+    border-bottom: 0;
+    background: rgba(247, 250, 248, 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+    backdrop-filter: blur(24px) saturate(145%);
+    padding: 22px 20px max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card *, .glass-card *::before, .glass-card *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- frosted-glass authentication card ---------- */
+
+.card-column {
+  display: flex;
+  justify-content: center;
+}
+
+.glass-card {
+  position: relative;
+  width: 100%;
+  padding: clamp(28px, 3.4vw, 38px) clamp(24px, 3vw, 34px) 26px;
+  border-radius: 26px;
+  background: rgba(247, 250, 248, 0.82);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 24px 60px rgba(7, 29, 24, 0.28),
+    0 4px 16px rgba(7, 29, 24, 0.12);
+  color: #13221e;
+}
+
+.card-watermark {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  color: rgba(14, 59, 51, 0.07);
+  pointer-events: none;
+}
+
+.glass-card h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0e3b33;
+}
+
+.card-sub {
+  margin: 8px 0 24px;
+  color: #465b55;
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+/* Inputs with leading icons */
+.glass-card .field {
+  margin-bottom: 14px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #5d726c;
+  pointer-events: none;
+  transition: color 0.15s ease;
+}
+
+.glass-card input[type="text"],
+.glass-card input[type="email"],
+.glass-card input[type="password"] {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px 0 44px;
+  border: 1.5px solid rgba(14, 59, 51, 0.16);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #13221e;
+  font: inherit;
+  font-size: 1.0625rem;
+  box-shadow: 0 1px 2px rgba(14, 59, 51, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.glass-card input::placeholder {
+  color: #6a7d77;
+}
+
+.glass-card input:focus {
+  outline: none;
+  border-color: #0e3b33;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(14, 59, 51, 0.15);
+}
+
+.input-wrap:focus-within .input-icon {
+  color: #0e3b33;
+}
+
+.password-wrap input {
+  padding-right: 46px;
+}
+
+.toggle-eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5d726c;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.toggle-eye:hover {
+  color: #0e3b33;
+  background: rgba(14, 59, 51, 0.08);
+}
+
+.glass-card .hint {
+  margin: 6px 0 0 4px;
+  color: #4f625e;
+  font-size: 0.88rem;
+}
+
+/* Primary pill CTA */
+.cta-primary {
+  width: 100%;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #144d41 0%, #0d3a31 100%);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 20px rgba(13, 58, 49, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.cta-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 24px rgba(13, 58, 49, 0.3);
+}
+
+.cta-primary:hover:not(:disabled) .cta-arrow {
+  transform: translateX(3px);
+}
+
+.cta-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.cta-arrow {
+  transition: transform 0.15s ease;
+}
+
+/* Switch link & notice */
+.switch {
+  margin: 20px 0 0;
+  text-align: center;
+  color: #465b55;
+  font-size: 0.94rem;
+}
+
+.glass-card .text-button {
+  color: #0e3b33;
+}
+
+#signed-in h2 {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  color: #0e3b33;
+}
+
+#signed-in .muted {
+  color: #465b55;
+}
+
+#signed-in .secondary {
+  border-color: rgba(14, 59, 51, 0.22);
+  border-radius: 9999px;
+  color: #0e3b33;
+}
+
+.notice {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(14, 59, 51, 0.12);
+  color: #5b6e68;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.glass-card :focus-visible {
+  outline: 3px solid #3b6ea5;
+  outline-offset: 2px;
+}
+
+
+@media (max-width: 760px) {
+  .card-sub { margin: 6px 0 18px; }
+  .switch { margin-top: 16px; }
+  .notice { margin-top: 14px; padding-top: 12px; }
+}
+
+/* Keep the authentication panel translucent over the photograph. */
+.glass-card {
+  background: rgba(247, 250, 248, 0.76);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 28px 72px rgba(7, 29, 24, 0.3), 0 5px 18px rgba(7, 29, 24, 0.14);
+}
+
+@media (max-width: 760px) {
+  .glass-card {
+    background: rgba(247, 250, 248, 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(145%);
+    backdrop-filter: blur(24px) saturate(145%);
+  }
+}
+
+
+/* Complete glass panel treatment: translucent surface, softened background,
+   reflective edge, and consistent glass surfaces throughout the form. */
+.glass-card {
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(32px, 4vw, 42px) clamp(26px, 3.4vw, 38px) 28px;
+  background: linear-gradient(145deg, rgba(239, 249, 244, 0.78), rgba(222, 239, 231, 0.68));
+  -webkit-backdrop-filter: blur(30px) saturate(155%);
+  backdrop-filter: blur(30px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 30px 80px rgba(5, 35, 27, 0.3),
+    0 8px 24px rgba(5, 35, 27, 0.16);
+}
+
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(255, 255, 255, 0.78), transparent 48%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 44%, rgba(31, 116, 88, 0.07));
+}
+
+.glass-card > :not(.card-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+.card-watermark {
+  z-index: 1;
+  color: rgba(14, 59, 51, 0.1);
+}
+
+.card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: #315e50;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.card-eyebrow::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #25a879;
+  box-shadow: 0 0 0 4px rgba(37, 168, 121, 0.13), 0 0 12px rgba(37, 168, 121, 0.38);
+}
+
+.glass-card input[type="text"],
+.glass-card input[type="email"],
+.glass-card input[type="password"] {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(20, 73, 59, 0.22);
+  box-shadow: inset 0 1px 2px rgba(17, 53, 43, 0.04), 0 1px 0 rgba(255, 255, 255, 0.64);
+}
+
+.glass-card input:focus {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.notice {
+  color: #425d53;
+  border-color: rgba(20, 73, 59, 0.18);
+}
+
+@media (max-width: 760px) {
+  .glass-card {
+    padding: 26px 22px max(22px, env(safe-area-inset-bottom));
+    background: linear-gradient(145deg, rgba(239, 249, 244, 0.92), rgba(222, 239, 231, 0.88));
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+  }
+}
+
+
+/* Readability and glass fallbacks. */
+.card-sub {
+  color: #354c44;
+  font-size: 1rem;
+}
+
+.glass-card input::placeholder {
+  color: #53675f;
+  opacity: 1;
+}
+
+.glass-card input:focus-visible,
+.glass-card button:focus-visible {
+  outline: 3px solid #064e3b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.94);
+}
+
+@media (prefers-contrast: more) {
+  .glass-card {
+    background: rgba(242, 250, 246, 0.96);
+    border: 2px solid #123e32;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-card input[type="text"],
+  .glass-card input[type="email"],
+  .glass-card input[type="password"],
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-card {
+    background: rgba(242, 250, 246, 0.97);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .glass-card input[type="text"],
+  .glass-card input[type="email"],
+  .glass-card input[type="password"],
+}
